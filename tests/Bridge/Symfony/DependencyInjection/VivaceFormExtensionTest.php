@@ -3,36 +3,39 @@
 declare(strict_types=1);
 
 /*
- * This file is part of the Sonata Project package.
+ * This file is part of the Vivace project.
  *
+ * For the full copyright and license information, please view
+ * the LICENSE file that was distributed with this source code.
+ *
+ * ---------------------------------------------------------------
+ *
+ * Originally part of the Sonata Project package.
  * (c) Thomas Rabaix <thomas.rabaix@sonata-project.org>
- *
- * For the full copyright and license information, please view the LICENSE
- * file that was distributed with this source code.
  */
 
-namespace Sonata\Form\Tests\Bridge\Symfony\DependencyInjection;
+namespace Vivace\Form\Tests\Bridge\Symfony\DependencyInjection;
 
 use Matthias\SymfonyDependencyInjectionTest\PhpUnit\AbstractExtensionTestCase;
-use Sonata\Form\Bridge\Symfony\DependencyInjection\SonataFormExtension;
 use Symfony\Bundle\TwigBundle\DependencyInjection\TwigExtension;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
+use Vivace\Form\Bridge\Symfony\DependencyInjection\VivaceFormExtension;
 
-final class SonataFormExtensionTest extends AbstractExtensionTestCase
+final class VivaceFormExtensionTest extends AbstractExtensionTestCase
 {
     public function testAfterLoadingTheWrappingParameterIsSet(): void
     {
         $this->container->setParameter('kernel.bundles', []);
         $this->load();
         static::assertContainerBuilderHasParameter(
-            'sonata.form.form_type'
+            'vivace.form.form_type'
         );
         static::assertSame(
             'standard',
             $this->container->getParameter(
-                'sonata.form.form_type'
+                'vivace.form.form_type'
             )
         );
     }
@@ -44,12 +47,12 @@ final class SonataFormExtensionTest extends AbstractExtensionTestCase
             'form_type' => 'horizontal',
         ]);
         static::assertContainerBuilderHasParameter(
-            'sonata.form.form_type'
+            'vivace.form.form_type'
         );
         static::assertSame(
             'horizontal',
             $this->container->getParameter(
-                'sonata.form.form_type'
+                'vivace.form.form_type'
             )
         );
     }
@@ -70,26 +73,26 @@ final class SonataFormExtensionTest extends AbstractExtensionTestCase
              */
             public function getAlias(): string
             {
-                return 'sonata_admin';
+                return 'vivace_admin';
             }
         });
-        $containerBuilder->loadFromExtension('sonata_admin', [
+        $containerBuilder->loadFromExtension('vivace_admin', [
             'some_key_we_do_not_care_about' => 42,
             'options' => ['form_type' => 'standard'],
         ]);
-        $containerBuilder->loadFromExtension('sonata_admin', [
+        $containerBuilder->loadFromExtension('vivace_admin', [
             'options' => ['form_type' => 'horizontal'],
         ]);
 
-        static::assertSame([], $containerBuilder->getExtensionConfig('sonata_form'));
+        static::assertSame([], $containerBuilder->getExtensionConfig('vivace_form'));
 
-        $extension = new SonataFormExtension();
+        $extension = new VivaceFormExtension();
         $extension->prepend($containerBuilder);
 
         static::assertSame([
             ['form_type' => 'horizontal'],
             ['form_type' => 'standard'],
-        ], $containerBuilder->getExtensionConfig('sonata_form'));
+        ], $containerBuilder->getExtensionConfig('vivace_form'));
     }
 
     public function testTwigConfigParameterIsSetting(): void
@@ -105,7 +108,7 @@ final class SonataFormExtensionTest extends AbstractExtensionTestCase
 
         $fakeContainer->expects(static::once())
             ->method('prependExtensionConfig')
-            ->with('twig', ['form_themes' => ['@SonataForm/Form/datepicker.html.twig']]);
+            ->with('twig', ['form_themes' => ['@VivaceForm/Form/datepicker.html.twig']]);
 
         foreach ($this->getContainerExtensions() as $extension) {
             if ($extension instanceof PrependExtensionInterface) {
@@ -130,13 +133,13 @@ final class SonataFormExtensionTest extends AbstractExtensionTestCase
 
         static::assertArrayHasKey(0, $twigConfigurations);
         static::assertArrayHasKey('form_themes', $twigConfigurations[0]);
-        static::assertSame(['@SonataForm/Form/datepicker.html.twig'], $twigConfigurations[0]['form_themes']);
+        static::assertSame(['@VivaceForm/Form/datepicker.html.twig'], $twigConfigurations[0]['form_themes']);
     }
 
     public function testTwigBundleLoadParameter(): void
     {
         $this->setParameter('kernel.bundles', [
-            SonataFormExtension::class => true,
+            VivaceFormExtension::class => true,
         ]);
         $this->setParameter('kernel.bundles_metadata', []);
         $this->setParameter('kernel.project_dir', __DIR__);
@@ -152,7 +155,7 @@ final class SonataFormExtensionTest extends AbstractExtensionTestCase
          * @var string[] $resources
          */
         $resources = $this->container->getParameter('twig.form.resources');
-        static::assertContains('@SonataForm/Form/datepicker.html.twig', $resources);
+        static::assertContains('@VivaceForm/Form/datepicker.html.twig', $resources);
     }
 
     public function testTwigConfigParameterIsNotSet(): void
@@ -167,7 +170,7 @@ final class SonataFormExtensionTest extends AbstractExtensionTestCase
     protected function getContainerExtensions(): array
     {
         return [
-            new SonataFormExtension(),
+            new VivaceFormExtension(),
         ];
     }
 }
